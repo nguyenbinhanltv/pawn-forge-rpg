@@ -1,19 +1,11 @@
-import { useState } from 'react';
 import { ITEMS, MARKET, MODES, ROUTES } from '../game/config';
 import type { Game } from '../game/Game';
-import type { DebtRow, HudSnapshot, ItemRow, SelectedUnit } from '../game/snapshot';
-import { ITEM_IDS } from '../game/types';
-import type { ContractMode, ContractStatus, ItemId } from '../game/types';
+import type { DebtRow, HudSnapshot, ItemRow } from '../game/snapshot';
+import type { ContractMode, ContractStatus } from '../game/types';
 import { money, pct, sectClass } from './format';
 
 const MODE_IDS = Object.keys(MODES) as ContractMode[];
 const STATUS: Partial<Record<ContractStatus, string>> = { active: 'Paying', overdue: 'Overdue', defaulted: 'Defaulted', lost: 'Wreck' };
-const REFUSAL: Record<string, string> = {
-  refused: 'Not at that price',
-  'no-stock': 'Out of stock',
-  'cannot-pay': 'Their sect cannot pay',
-  busy: 'Already armed',
-};
 
 interface Props {
   hud: HudSnapshot;
@@ -25,7 +17,7 @@ interface Props {
 export function ContractDrawer({ hud, game, open, onToggle }: Props) {
   return (
     <aside className={`drawer ${open ? '' : 'closed'}`} aria-label="Contracts and sabotage">
-      <button type="button" className="drawer-tab" aria-expanded={open} onClick={onToggle}>
+      <button type="button" className="drawer-tab" aria-expanded={open} title="D" onClick={onToggle}>
         {open ? 'Close ledger' : 'Open ledger'}
       </button>
       {open && (
@@ -122,6 +114,9 @@ function Goods({ item, game, forging }: { item: ItemRow; game: Game; forging: nu
           <Quote value={r} demand={item.demand[0]} sect="righteous" />
         </span>
       </div>
+      <p className="note touch-only">
+        {spec.effect}. {MODES[item.mode].terms}
+      </p>
     </div>
   );
 }
@@ -173,7 +168,7 @@ function Standing({ label, value, tone }: { label: string; value: number; tone: 
 function Field({ hud, game }: { hud: HudSnapshot; game: Game }) {
   const placing = hud.placing === 'pylon';
   const drawing = hud.placing === 'route';
-  const pylonNote = placing ? 'Click the field to set it down' : hud.pylonsReady ? `${hud.pylonsReady} ready. Truce inside, trouble after` : `Next in ${Math.ceil(hud.pylonNext)} s`;
+  const pylonNote = placing ? 'Pick a spot on the field' : hud.pylonsReady ? `${hud.pylonsReady} ready. Truce inside, trouble after` : `Next in ${Math.ceil(hud.pylonNext)} s`;
   const runner = hud.cart.stunned ? 'Runner is down' : `Runner carries ${hud.cart.pieces} of 9`;
   return (
     <section>
@@ -187,7 +182,7 @@ function Field({ hud, game }: { hud: HudSnapshot; game: Game }) {
         </button>
       </div>
       <h2 className="spaced">
-        Salvage route <small>{drawing ? `Click up to 5 stops, ${hud.waypoints} set` : runner}</small>
+        Salvage route <small>{drawing ? `${hud.waypoints} of 5 stops set` : runner}</small>
       </h2>
       <div className="segments wide" role="group" aria-label="Salvage route">
         {(Object.keys(ROUTES) as (keyof typeof ROUTES)[]).map((id) => (
@@ -199,6 +194,7 @@ function Field({ hud, game }: { hud: HudSnapshot; game: Game }) {
           {drawing ? 'Done' : 'Draw'}
         </button>
       </div>
+      {hud.route !== 'custom' && <p className="note touch-only">{ROUTES[hud.route].note}</p>}
     </section>
   );
 }
@@ -209,12 +205,6 @@ function Debtors({ hud, game }: { hud: HudSnapshot; game: Game }) {
       <h2>
         Debtors <small>{hud.tethered ? `${money(hud.owed)} owed` : 'Nobody owes you'}</small>
       </h2>
-      {hud.selected && <Selected unit={hud.selected} game={game} stock={hud.items} />}
-      {hud.troubled > 0 && (
-        <button type="button" className="repo-bad" onClick={() => game.repo('bad')}>
-          Repo all bad debt ({hud.troubled})
-        </button>
-      )}
       <ul>
         {hud.debts.map((d) => (
           <Debtor key={d.id} row={d} game={game} />
@@ -244,47 +234,3 @@ function Debtor({ row, game }: { row: DebtRow; game: Game }) {
     </li>
   );
 }
-
-function Selected({ unit, game, stock }: { unit: SelectedUnit; game: Game; stock: ItemRow[] }) {
-  const [answer, setAnswer] = useState<{ unit: number; text: string } | null>(null);
-  const offer = (item: ItemId): void => {
-    const result = game.offer(item);
-    setAnswer({ unit: unit.id, text: result === 'sold' ? 'Sold' : (REFUSAL[result] ?? result) });
-  };
-  const { contract } = unit;
-  return (
-    <div className={`selected ${sectClass(unit.faction)}`}>
-      <div className="row">
-        <b>{unit.captain ? `Captain ${unit.name}` : unit.name}</b>
-        <button type="button" className="link" onClick={() => game.select(-1)}>
-          Clear
-        </button>
-      </div>
-      <p className="note">
-        {pct(unit.hp * 100)} health, {Math.round(unit.morale)} morale{unit.gear ? `, carrying a ${ITEMS[unit.gear].name}` : ''}
-      </p>
-      {contract ? (
-        <button type="button" className="repo-bad" onClick={() => game.repo(contract.id)}>
-          {contract.status === 'active' ? 'Break contract and repo' : `Repo, ${money(contract.outstanding)} owed`}
-        </button>
-      ) : unit.gear ? (
-        <p className="note">Bought outright. No tether to pull.</p>
-      ) : (
-        <div className="offers">
-          {ITEM_IDS.map((id) => (
-            <button key={id} type="button" disabled={(stock.find((s) => s.id === id)?.stock ?? 0) === 0} onClick={() => offer(id)}>
-              {OFFER_LABEL[id]}
-            </button>
-          ))}
-        </div>
-      )}
-      {answer?.unit === unit.id && !unit.gear && (
-        <p className="note" role="status">
-          {answer.text}
-        </p>
-      )}
-    </div>
-  );
-}
-
-const OFFER_LABEL: Record<ItemId, string> = { blade: 'Offer blade', talisman: 'Offer talisman', shield: 'Offer shield', pill: 'Offer pill' };

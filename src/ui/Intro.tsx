@@ -1,3 +1,5 @@
+import { CAMPAIGN_SECONDS, MARKET } from '../game/config';
+
 interface Props {
   progress: number;
   error: string | null;
@@ -7,8 +9,7 @@ interface Props {
 export function Intro({ progress, error, onStart }: Props) {
   return (
     <main className="intro">
-      <p className="intro-kicker">Pawn Forge RPG</p>
-      <h1>Chủ Tiệm Đóng Thế</h1>
+      <h1>Pawn Forge</h1>
       <p className="intro-lede">Two sects are at war and both of them shop here. You never fight. You sell, lease, sabotage and repossess.</p>
       <ol className="intro-rules">
         <li>
@@ -21,6 +22,9 @@ export function Intro({ progress, error, onStart }: Props) {
           <b>Chase bad debt.</b> Too much unpaid paper and your customers mutiny.
         </li>
       </ol>
+      <p>
+        To win, reach the closing bell in {CAMPAIGN_SECONDS / 60} minutes with a margin of {MARKET.winMargin * 100}% or more and bad debt of {MARKET.winBadDebt}% or less.
+      </p>
       {error ? (
         <p className="intro-error" role="alert">
           The stall could not open: {error}
@@ -30,6 +34,12 @@ export function Intro({ progress, error, onStart }: Props) {
           {onStart ? 'Open the stall' : `Unpacking ${Math.round(progress * 100)}%`}
         </button>
       )}
+      <p className="intro-foot">
+        Drag to look around, pinch or scroll to zoom, tap a fighter to meet them.{' '}
+        <a href={`${import.meta.env.BASE_URL}licenses.txt`} target="_blank" rel="noopener">
+          Licences
+        </a>
+      </p>
     </main>
   );
 }

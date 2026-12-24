@@ -4,6 +4,7 @@ import { AssetLibrary } from './engine/AssetLibrary';
 import { CameraRig } from './engine/CameraRig';
 import type { Insets } from './engine/CameraRig';
 import { DisposalRegistry } from './engine/DisposalRegistry';
+import { Gestures } from './engine/Gestures';
 import { cappedDpr, GameLoop } from './engine/GameLoop';
 import { PostPipeline } from './engine/PostPipeline';
 import { canRecall } from './engine/EconomyEngine';
@@ -13,7 +14,7 @@ import type { Settlement } from './engine/Simulation';
 import { exportLedgerReport } from './ledgerReport';
 import type { ExportResult } from './ledgerReport';
 import { buildSnapshot, HudStore, installHooks } from './snapshot';
-import type { HudSnapshot, LogLine, PerfStats, Phase, Placing } from './snapshot';
+import type { HudSnapshot, LogLine, PerfStats, Phase, Placing, Tried } from './snapshot';
 import type { CameraPreset, ItemId, Point, RouteId, Scenario, SimEvent } from './types';
 import { WorldScene } from './world/WorldScene';
 
@@ -37,6 +38,8 @@ export class Game {
   private phase: Phase = 'intro';
   private placing: Placing = null;
   private selected = -1;
+  /** Lasts the visit, not the campaign: nobody needs telling twice. */
+  private tried: Tried = { terms: false, subsidy: false, repo: false };
   private log: LogLine[] = [];
   private logId = 0;
   private hudClock = 0;
@@ -114,6 +117,10 @@ export class Game {
         this.held = on;
         this.setPaused(on);
       },
+      picture: () => {
+        this.loop?.stop();
+        this.loop?.drive(SIM_DT);
+      },
       restart: (seed) => this.restart(seed),
       settled: () => this.sim.settlement?.ending ?? null,
     });
@@ -187,10 +194,12 @@ export class Game {
   }
 
   setTerms(item: ItemId, patch: Partial<Terms>): void {
+    this.learn('terms');
     this.command(() => this.sim.eco.setTerms(item, patch));
   }
 
   setSubsidy(value: number): void {
+    this.learn('subsidy');
     this.command(() => {
       this.sim.eco.subsidy = Math.max(-1, Math.min(1, value));
     });
@@ -210,8 +219,15 @@ export class Game {
     });
   }
 
+  /** Puts a hint away, because the player did it or closed it. */
+  learn(what: keyof Tried): void {
+    if (this.tried[what]) return;
+    this.tried = { ...this.tried, [what]: true };
+    this.publish();
+  }
+
   repo(target: number | 'all' | 'bad' | 'captain'): number {
-    return this.command(() => {
+    const pulled = this.command(() => {
       const { eco, war } = this.sim;
       if (this.sim.ended) return 0;
       if (target === 'all' || target === 'bad') return eco.recallAll(target, war);
@@ -221,6 +237,8 @@ export class Game {
       }
       return eco.recall(target, war) ? 1 : 0;
     });
+    if (pulled > 0) this.learn('repo');
+    return pulled;
   }
 
   offer(item: ItemId): string {
@@ -349,7 +367,7 @@ export class Game {
   private build(): HudSnapshot {
     return buildSnapshot(this.sim, {
       phase: this.phase, speed: this.loop?.speed ?? 1, placing: this.placing, camera: this.rig.preset,
-      selected: this.selected, log: this.log, perf: this.perf,
+      selected: this.selected, tried: this.tried, log: this.log, perf: this.perf,
     });
   }
 
@@ -358,11 +376,9 @@ export class Game {
   private listen(): void {
     const el = this.renderer.domElement;
     const { signal } = this.listeners;
-    let down: { x: number; y: number; id: number } | null = null;
-    let dragged = false;
+    const gestures = new Gestures();
     el.addEventListener('pointerdown', (e) => {
-      down = { x: e.clientX, y: e.clientY, id: e.pointerId };
-      dragged = false;
+      gestures.down(e.pointerId, e.clientX, e.clientY, e.pointerType === 'touch');
       el.setPointerCapture(e.pointerId);
     }, { signal });
     el.addEventListener('pointermove', (e) => {
@@ -370,18 +386,14 @@ export class Game {
         this.world?.setPointer(this.groundAt(e), this.placing);
         this.dirty = true;
       }
-      if (!down || down.id !== e.pointerId) return;
-      if (!dragged && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) return;
-      dragged = true;
-      this.rig.orbit(e.movementX, e.movementY);
+      const g = gestures.move(e.pointerId, e.clientX, e.clientY);
+      if (g?.t === 'orbit') this.rig.orbit(g.dx, g.dy);
+      else if (g?.t === 'zoom') this.rig.zoomBy(g.factor);
     }, { signal });
     el.addEventListener('pointerup', (e) => {
-      if (down && !dragged) this.click(e);
-      down = null;
+      if (gestures.up(e.pointerId)) this.click(e);
     }, { signal });
-    el.addEventListener('pointercancel', () => {
-      down = null;
-    }, { signal });
+    el.addEventListener('pointercancel', (e) => gestures.cancel(e.pointerId), { signal });
     el.addEventListener('pointerleave', () => this.world?.setPointer(null, null), { signal });
     el.addEventListener('wheel', (e) => {
       e.preventDefault();

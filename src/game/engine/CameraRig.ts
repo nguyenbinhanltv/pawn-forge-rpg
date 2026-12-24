@@ -56,7 +56,12 @@ export class CameraRig {
   }
 
   dolly(delta: number): void {
-    this.zoom = MathUtils.clamp(this.zoom * Math.exp(delta * 0.0011), 0.5, 1.45);
+    this.zoomBy(Math.exp(delta * 0.0011));
+  }
+
+  /** Below 1 moves in, above 1 moves out. */
+  zoomBy(factor: number): void {
+    this.zoom = MathUtils.clamp(this.zoom * factor, 0.5, 1.45);
   }
 
   /** Space covered by UI, so the action stays centred in what is left. */
