@@ -1,0 +1,9 @@
+# Applied by release.sh, which fills in RELEASE.
+namespace: indie-game-libraries
+resources:
+  - app.yaml
+configMapGenerator:
+  - name: pawn-forge-nginx
+    files:
+      - default.conf=nginx.conf
+      - security-headers.inc=security-headers.conf

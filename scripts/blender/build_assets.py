@@ -1,4 +1,4 @@
-"""Headless Blender asset pipeline for Chủ Tiệm Đóng Thế (Pawn Forge RPG).
+"""Headless Blender asset pipeline for Pawn Forge.
 
 Run through `pnpm assets:build`, or directly:
 
@@ -529,7 +529,7 @@ def righteous(captain: bool):
         for sx in (-1, 1):
             body.add(lathe([(0.24, 0), (0.2, 0.1), (0.0, 0.2)], 6), JADE, M @ T(0.33 * sx, 0, 1.24) @ RY(22 * sx))
     else:
-        # Nón lá: the wide cone is the whole silhouette at battlefield distance.
+        # Conical straw hat: the wide cone is the whole silhouette at battlefield distance.
         body.add(lathe([(0.5, 0), (0.0, 0.34)], 10), JADE, M @ T(0, 0, 1.64), shade=-0.25)
         body.add(lathe([(0.17, 0), (0.0, 0.13)], 10), IVORY, M @ T(0, 0, 1.875), outline=0.01)
 

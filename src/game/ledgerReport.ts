@@ -76,7 +76,7 @@ export function renderLedgerReport(history: readonly Settlement[]): string {
     const hits = history.filter((s) => s.ending === id).map((s) => s.campaign);
     return `| ${ENDINGS[id].title} | ${ENDINGS[id].when} | ${hits.length ? `Campaign ${hits.join(', ')}` : 'Not this session'} |`;
   });
-  return `# Chủ Tiệm Đóng Thế: ledger report
+  return `# Pawn Forge: ledger report
 
 Exported from the settlement screen. ${history.length} ${history.length === 1 ? 'campaign' : 'campaigns'} settled this session.
 
@@ -92,21 +92,27 @@ export type ExportResult = 'saved' | 'downloaded';
 /** Writes docs/ledger-report.md through the Vite server, or downloads it on a static host. */
 export async function exportLedgerReport(history: readonly Settlement[]): Promise<ExportResult> {
   const text = renderLedgerReport(history);
+  // Only the local Vite server can save files. Anywhere else, asking would just log a failed request.
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && (await save(text))) return 'saved';
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ledger-report.md';
+  link.click();
+  // Safari still needs the URL for a moment after the click.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return 'downloaded';
+}
+
+async function save(text: string): Promise<boolean> {
   try {
     const response = await fetch(`${import.meta.env.BASE_URL}__ledger-report`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/markdown', 'X-Pawn-Forge': 'ledger' },
       body: text,
     });
-    if (response.ok && response.headers.get('X-Pawn-Forge') === 'saved') return 'saved';
+    return response.ok && response.headers.get('X-Pawn-Forge') === 'saved';
   } catch {
-    // No server behind the page: fall through to a download.
+    return false;
   }
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'ledger-report.md';
-  link.click();
-  URL.revokeObjectURL(url);
-  return 'downloaded';
 }

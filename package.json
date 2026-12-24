@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Chủ Tiệm Đóng Thế — a reverse-RPG where you arm, lease to and repossess from both sides of a sect war.",
+  "description": "Pawn Forge: a reverse-RPG where you arm, lease to and repossess from both sides of a sect war.",
+  "license": "MIT",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22.12"

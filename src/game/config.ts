@@ -109,8 +109,8 @@ export const FORCES = {
 } as const;
 
 export const CAPTAIN_NAMES = [
-  ['Bạch Vân', 'Thanh Trúc'],
-  ['Huyết Ảnh', 'Hắc Nha'],
+  ['White Cloud', 'Green Bamboo'],
+  ['Blood Shadow', 'Black Fang'],
 ] as const;
 
 export const ROUTES: Record<Exclude<RouteId, 'custom'>, { label: string; note: string; points: Point[] }> = {

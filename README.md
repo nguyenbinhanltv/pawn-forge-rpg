@@ -1,6 +1,8 @@
-# Chủ Tiệm Đóng Thế (Pawn Forge RPG)
+# Pawn Forge
 
 You run a mobile forge and pawn stall in the middle of a sect war. You never fight. You sell, lease and pawn weapons to the Righteous Sect (jade and ivory) and the Demon Sect (crimson and obsidian), keep the war level enough to stay in business, and pull your property back off the battlefield when customers stop paying.
+
+Plays in a browser with a mouse and keyboard, a mouse alone, or a phone held sideways. The original title is "Chủ Tiệm Đóng Thế".
 
 ![A bidding war between the two sects](docs/screenshots/bidding-war.png)
 
@@ -21,9 +23,9 @@ pnpm dev
 | `pnpm env:check` | Lists Node, pnpm, Blender, gltf-transform, Chromium and headless WebGL2. Missing tools are reported, never fatal. |
 | `pnpm assets:build` | Rebuilds the five `.glb` files and `public/assets/manifest.json` in headless Blender. |
 | `pnpm typecheck` | Strict TypeScript. |
-| `pnpm test` | Simulation tests, no browser needed. |
+| `pnpm test` | Tests of the simulation, touch gestures and hints, no browser needed. |
 | `pnpm build` | Production build in `dist/`. Works from any static host or subfolder. |
-| `pnpm verify:webgl` | Plays the production build in headless Chromium and saves the screenshots in `docs/screenshots/`. Run `pnpm build` first. |
+| `pnpm verify:webgl` | Plays the production build in headless Chromium, or in the Chrome on this machine if Playwright's is not installed, and saves the screenshots in `docs/screenshots/`. Run `pnpm build` first. |
 
 `assets:build` uses the `blender` command, then `BLENDER_BIN`, then a Python that can `import bpy` (`pip install bpy`, or point `BPY_PYTHON` at one). With none of them it keeps the committed files.
 
@@ -44,18 +46,28 @@ What you control:
 - **Pawn Pylon.** Place a truce zone. Fighters inside stand down, and may turn on someone new when it ends.
 - **Salvage route.** Pick or draw the runner's path. Scrap becomes stock and furnace heat.
 
-| Key | Action |
-| --- | --- |
-| Space | Pause |
-| R | Repo all bad debt |
-| F | Faulty batch |
-| P | Place a pylon |
-| C | Next camera |
-| D | Open or close the ledger drawer |
-| \` | Performance overlay |
-| Esc | Cancel or deselect |
+Everything a key does also has a button.
 
-Drag to orbit, scroll to zoom, and click a fighter to select them.
+| Key | Action | Button |
+| --- | --- | --- |
+| Space | Pause | Pause |
+| R | Repo all bad debt | Repo bad debt |
+| F | Faulty batch | Faulty batch |
+| P | Place a pylon | Pawn Pylon |
+| C | Next camera | Valley, Stall, Lane |
+| D | Open or close the ledger drawer | Open ledger, Close ledger |
+| \` | Performance overlay | Perf |
+| Esc | Cancel or deselect | Cancel, Clear |
+
+| | Mouse | Touch |
+| --- | --- | --- |
+| Look around | Drag | Drag with one finger |
+| Zoom | Scroll | Pinch with two fingers |
+| Pick a fighter, or place something | Click | Tap |
+
+On a phone the ledger starts closed. Held upright, the game asks to be turned, and waits if a campaign is running.
+
+Up to three hints appear in the first minutes: set your terms, level the war, pull back an unpaid weapon. Each goes away once you have done it.
 
 **Export ledger** on the settlement screen writes `docs/ledger-report.md` when the game runs from `pnpm dev` or `pnpm preview`. On a static host it downloads the file instead.
 
@@ -74,6 +86,14 @@ The simulation has no Three.js or React in it, runs at a fixed 30 Hz, and is det
 
 Models share one material: base colour is in `COLOR_0`, the emissive mask is in `TEXCOORD_0.x`, and ink outlines are baked into the mesh. Attachment points are empties named `socket_*`, `*__grip` and `*__tether`.
 
+## Put it online
+
+`dist/` is a static site. It needs no server code, and it runs under a strict Content-Security-Policy: no inline scripts or styles, no `eval`, nothing from another host. `deploy/security-headers.conf` has the nginx headers, and `pnpm preview` sends the same ones.
+
+The game runs at [pawn-forge.alandev.io.vn](https://pawn-forge.alandev.io.vn). `deploy/release.sh` checks and builds it, puts the build on the branch `release`, and rolls that exact commit out to a k3s cluster. Players keep the old version until the new one answers.
+
+The policy lets one site, `https://alandev.io.vn`, show the game in a frame. There, Escape with nothing left to cancel sends that page the message `leave-game`.
+
 ## Test hooks
 
 `window.__PAWN_FORGE__` is available in every build:
@@ -88,4 +108,9 @@ g.repo('all');                     // or 'bad', 'captain', or a contract id
 g.advanceUntil('backlash', 45);    // stop at the next event of that kind
 g.setCamera('lane', true);         // 'overview', 'stall' or 'lane'
 g.snapshot();                      // funds, debts, balance, reputation, perf
+g.picture();                       // stop the clock and draw the next 1/30 s, for filming without dropped frames
 ```
+
+## Licence
+
+[MIT](LICENSE). The notices for three.js, React and the two fonts are in [`public/licenses.txt`](public/licenses.txt), which ships with the game.

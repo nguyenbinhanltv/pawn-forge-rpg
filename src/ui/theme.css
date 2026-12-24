@@ -14,6 +14,12 @@
   --bad: #ff6b57;
   --drawer: 344px;
   --bar: 72px;
+  /* Smallest side of anything meant for a finger. */
+  --touch: 44px;
+  /* Clear of a phone's notch and home indicator. */
+  --left: max(16px, env(safe-area-inset-left));
+  --right: env(safe-area-inset-right, 0px);
+  --bottom: max(14px, env(safe-area-inset-bottom));
   --body: 'Be Vietnam Pro', system-ui, sans-serif;
   --display: 'Grenze', Georgia, serif;
   color-scheme: dark;
@@ -33,6 +39,11 @@ body,
 
 body {
   overflow: hidden;
+  /* No double-tap zoom, and no pull-to-refresh in the middle of a war. */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   background: var(--ink);
   color: var(--text);
   font: 400 13px/1.4 var(--body);
@@ -42,6 +53,18 @@ body {
 
 .app {
   position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Groups the interface without a box of its own, and tells it how much of the stage the ledger covers. */
+.hud {
+  display: contents;
+  --covered: 0px;
+}
+
+.hud.ledger-open {
+  --covered: calc(var(--drawer) + var(--right));
 }
 
 .stage {
@@ -143,6 +166,8 @@ small,
 }
 
 .primary {
+  flex: none;
+  min-height: var(--touch);
   background: var(--brass);
   border-color: var(--brass);
   color: var(--brass-ink);
@@ -274,6 +299,7 @@ input[type='range']::-moz-range-thumb {
   position: absolute;
   inset: 0 0 auto;
   height: var(--bar);
+  padding: 0 var(--right) 0 env(safe-area-inset-left);
   display: grid;
   grid-template-columns: 1fr 1fr minmax(300px, 2.6fr) 1fr 0.9fr auto;
   /* Not quite opaque: Chromium's software compositor crops a canvas under a fully opaque overlay. */
@@ -408,13 +434,15 @@ input[type='range']::-moz-range-thumb {
   top: var(--bar);
   right: 0;
   bottom: 0;
-  width: var(--drawer);
+  width: calc(var(--drawer) + var(--right));
+  padding-right: var(--right);
   background: color-mix(in srgb, var(--ink) 94%, transparent);
   border-left: 1px solid var(--rule);
 }
 
 .drawer.closed {
   width: 0;
+  padding: 0;
   border: 0;
 }
 
@@ -422,6 +450,7 @@ input[type='range']::-moz-range-thumb {
   position: absolute;
   right: 100%;
   top: 12px;
+  min-height: var(--touch);
   border-right: 0;
   border-radius: 3px 0 0 3px;
   background: var(--ink);
@@ -460,9 +489,7 @@ input[type='range']::-moz-range-thumb {
 
 .goods-name {
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
 }
 
 .tag {
@@ -578,6 +605,13 @@ input[type='range']::-moz-range-thumb {
   height: 24px;
   padding: 0;
   border-radius: 12px;
+}
+
+/* The switch looks small, but takes a press from a finger's width around it. */
+.switch::after {
+  content: '';
+  position: absolute;
+  inset: -11px -4px;
 }
 
 .switch i {
@@ -700,46 +734,81 @@ input[type='range']::-moz-range-thumb {
   padding: 4px 9px;
 }
 
-.repo-bad {
-  width: 100%;
-  margin: 8px 0 4px;
-  border-color: var(--brass);
-  color: var(--brass);
+.touch-only {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- notice */
+
+.notice {
+  position: absolute;
+  top: calc(var(--bar) + 12px);
+  left: var(--left);
+  right: calc(var(--covered) + 16px);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.card,
+.selected {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ink) 94%, transparent);
+  border: 1px solid var(--rule);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 440px;
+  padding: 6px 6px 6px 14px;
+  border-left: 3px solid var(--brass);
+  font-size: 14px;
+}
+
+.card p {
+  text-wrap: balance;
+}
+
+.card button,
+.selected button {
+  flex: none;
+  min-height: var(--touch);
+  min-width: var(--touch);
 }
 
 .selected {
-  margin: 8px 0;
-  padding: 8px 10px;
-  background: var(--ink-raised);
-  box-shadow: inset 3px 0 0 var(--sect);
+  width: min(350px, 100%);
+  padding: 8px 8px 8px 14px;
+  border-left: 3px solid var(--sect);
+}
+
+.repo-one {
+  width: 100%;
+  margin-top: 8px;
+  border-color: var(--brass);
+  color: var(--brass);
 }
 
 .offers {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px;
-  margin-top: 6px;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .offers button {
-  background: var(--ink);
   font-size: 12px;
-}
-
-.link {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--muted);
-  text-decoration: underline;
 }
 
 /* ---------------------------------------------------------------- bottom */
 
 .controls {
   position: absolute;
-  left: 16px;
-  bottom: 14px;
+  left: var(--left);
+  right: calc(var(--covered) + 16px);
+  bottom: var(--bottom);
   pointer-events: none;
 }
 
@@ -747,11 +816,33 @@ input[type='range']::-moz-range-thumb {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  pointer-events: auto;
 }
 
 .controls .buttons button {
+  min-width: var(--touch);
+  min-height: var(--touch);
   background: var(--ink);
+  pointer-events: auto;
+}
+
+.orders {
+  display: flex;
+  gap: 8px;
+}
+
+.orders button {
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.orders small {
+  display: block;
+  font-size: 11.5px;
+}
+
+.orders button[aria-pressed='true'] small {
+  color: inherit;
 }
 
 .controls .buttons button[aria-pressed='true'] {
@@ -762,7 +853,7 @@ input[type='range']::-moz-range-thumb {
   list-style: none;
   padding: 0;
   margin-bottom: 10px;
-  max-width: min(560px, 60vw);
+  max-width: 560px;
 }
 
 .log li {
@@ -796,7 +887,7 @@ input[type='range']::-moz-range-thumb {
 .perf {
   position: absolute;
   top: calc(var(--bar) + 12px);
-  left: 16px;
+  left: var(--left);
   min-width: 186px;
   padding: 8px 12px;
   background: color-mix(in srgb, var(--ink) 88%, transparent);
@@ -820,13 +911,14 @@ input[type='range']::-moz-range-thumb {
 .intro {
   position: absolute;
   inset: 0 auto 0 0;
-  width: min(440px, 100%);
+  width: min(460px, 100%);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
   gap: 16px;
-  padding: 32px 40px;
+  padding: 32px 40px 32px max(40px, env(safe-area-inset-left));
+  overflow-y: auto;
   background: color-mix(in srgb, var(--ink) 95%, transparent);
   border-right: 4px double #51606f;
   font-size: 15px;
@@ -837,12 +929,15 @@ input[type='range']::-moz-range-thumb {
   font-size: 54px;
   line-height: 0.95;
   color: var(--brass);
-  text-wrap: balance;
 }
 
-.intro-kicker {
+.intro a {
+  color: inherit;
+}
+
+.intro-foot {
+  font-size: 12px;
   color: var(--muted);
-  margin-bottom: -8px;
 }
 
 .intro-rules {
@@ -855,6 +950,11 @@ input[type='range']::-moz-range-thumb {
   padding: 10px 0;
   border-bottom: 1px solid var(--rule);
   color: #b7c3cc;
+}
+
+.intro p,
+.intro li {
+  text-wrap: pretty;
 }
 
 .intro-rules b {
@@ -985,10 +1085,93 @@ input[type='range']::-moz-range-thumb {
 }
 
 .settlement footer .ghost {
+  min-height: var(--touch);
   padding: 10px 16px;
 }
 
-/* ---------------------------------------------------------------- narrow */
+/* ---------------------------------------------------------------- held upright */
+
+.turn {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--ink);
+  font-size: 17px;
+  text-align: center;
+}
+
+.turn h1 {
+  font-size: 48px;
+  color: var(--brass);
+}
+
+.turn ~ * {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- fingers */
+
+@media (pointer: coarse) {
+  .touch-only {
+    display: block;
+  }
+
+  .drawer button:not(.switch),
+  .check {
+    min-height: var(--touch);
+  }
+
+  .goods {
+    padding-top: 12px;
+  }
+
+  .goods-terms {
+    flex-wrap: wrap;
+  }
+
+  .goods-terms .segments {
+    display: flex;
+    flex: 1 0 100%;
+  }
+
+  .goods-terms .segments button {
+    flex: 1;
+    font-size: 12.5px;
+  }
+
+  input[type='range'] {
+    height: var(--touch);
+    /* A sideways drag moves the slider, an up-and-down one still scrolls the ledger. */
+    touch-action: pan-y;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    width: 18px;
+    height: 28px;
+    margin-top: -12.5px;
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 18px;
+    height: 28px;
+  }
+
+  .check input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .debtor .repo {
+    min-width: var(--touch);
+  }
+}
+
+/* ---------------------------------------------------------------- small stages */
 
 @media (max-width: 1080px) {
   .cell {
@@ -996,30 +1179,49 @@ input[type='range']::-moz-range-thumb {
   }
 
   .topbar {
-    grid-template-columns: 1fr 1fr minmax(220px, 2.2fr) 1fr 0.9fr auto;
+    grid-template-columns: 1fr 1fr minmax(180px, 2.2fr) 1fr 0.9fr auto;
   }
 
   .repo-all {
     min-width: 104px;
     margin: 9px 8px;
   }
-}
 
-@media (max-width: 760px) {
-  :root {
-    --bar: 118px;
-    --drawer: 100%;
+  .controls .buttons {
+    gap: 6px;
   }
 
-  .topbar {
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: 1fr 1fr;
+  .controls .buttons button {
+    padding: 5px 7px;
+  }
+
+  /* Below the notice, which is as wide as the stage here. */
+  .perf {
+    top: calc(var(--bar) + 146px);
+  }
+}
+
+/* A phone held sideways, or a small frame on a page. Same query as COMPACT in useMedia.ts. */
+@media (max-height: 560px), (max-width: 900px) {
+  :root {
+    --bar: 56px;
+    --drawer: min(312px, 44vw);
+    --left: max(8px, env(safe-area-inset-left));
+    --bottom: max(8px, env(safe-area-inset-bottom));
+    /* The three orders stack down the left edge, under the thumb. */
+    --orders: 112px;
+  }
+
+  .cell {
+    gap: 2px;
+    padding: 5px 9px 0;
   }
 
   .cell strong {
     font-size: 19px;
   }
 
+  .cell .label,
   .cell .note {
     font-size: 11px;
   }
@@ -1029,16 +1231,14 @@ input[type='range']::-moz-range-thumb {
     display: none;
   }
 
-  .balance {
-    grid-area: 2 / 1 / 3 / 4;
-    border-top: 1px solid var(--rule-soft);
+  .gauge {
+    height: 11px;
   }
 
   .repo-all {
-    grid-area: 2 / 4;
-    min-width: 0;
-    margin: 6px;
-    padding: 2px;
+    min-width: 92px;
+    margin: 4px 6px;
+    padding: 2px 6px;
   }
 
   .repo-all span {
@@ -1047,37 +1247,66 @@ input[type='range']::-moz-range-thumb {
   }
 
   .drawer {
-    top: auto;
-    height: 44dvh;
-    border-left: 0;
-    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
   }
 
-  .drawer.closed {
-    height: 0;
-    width: 100%;
+  .drawer-body {
+    flex: 1;
+    min-height: 0;
   }
 
-  .drawer-tab {
-    right: 10px;
-    top: auto;
-    bottom: 100%;
-    border-right: 1px solid var(--rule);
-    border-bottom: 0;
-    border-radius: 3px 3px 0 0;
+  .drawer:not(.closed) .drawer-tab {
+    position: static;
+    flex: none;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+  }
+
+  .drawer.closed .drawer-tab {
+    right: 0;
+    top: 8px;
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+
+  .notice {
+    top: calc(var(--bar) + 8px);
+    left: calc(var(--left) + var(--orders) + 8px);
+    right: calc(var(--right) + 112px);
+  }
+
+  .ledger-open .notice {
+    right: calc(var(--covered) + 8px);
+  }
+
+  .card,
+  .selected {
+    font-size: 13px;
+    line-height: 1.3;
   }
 
   .controls {
+    right: calc(var(--covered) + 8px);
+  }
+
+  .orders {
+    position: fixed;
     top: calc(var(--bar) + 8px);
-    bottom: auto;
-    left: 8px;
-    display: flex;
-    flex-direction: column-reverse;
+    left: var(--left);
+    flex-direction: column;
+    gap: 6px;
+    width: var(--orders);
+  }
+
+  .orders button {
+    padding: 3px 8px;
+    font-size: 12.5px;
   }
 
   .log {
-    margin: 8px 0 0;
-    max-width: 92vw;
+    max-width: calc(56vw - 24px);
+    margin-bottom: 6px;
     font-size: 12px;
   }
 
@@ -1085,34 +1314,95 @@ input[type='range']::-moz-range-thumb {
     display: none;
   }
 
+  /* In the corner, clear of the fight. With the ledger open it lies over the ledger. */
+  .selected {
+    position: fixed;
+    right: max(8px, var(--right));
+    bottom: var(--bottom);
+    width: min(312px, 44vw);
+  }
+
   .perf {
-    top: calc(var(--bar) + 110px);
-    left: 8px;
+    top: calc(var(--bar) + 72px);
+    left: calc(var(--left) + var(--orders) + 8px);
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 20px;
+    padding: 6px 10px;
+    line-height: 1.25;
   }
 
   .intro {
-    inset: auto 0 0;
-    width: 100%;
-    max-height: 72dvh;
-    overflow-y: auto;
+    width: min(520px, 100%);
     justify-content: flex-start;
-    padding: 22px 20px;
-    gap: 10px;
-    border-right: 0;
-    border-top: 4px double #51606f;
-    font-size: 14px;
+    gap: 9px;
+    padding: 14px 20px 14px max(20px, env(safe-area-inset-left));
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .intro > :first-child {
+    margin-top: auto;
+  }
+
+  .intro > :last-child {
+    margin-bottom: auto;
   }
 
   .intro h1 {
-    font-size: 38px;
+    font-size: 34px;
+  }
+
+  .intro-rules li {
+    padding: 5px 0;
+  }
+
+  .veil {
+    padding: 8px;
+  }
+
+  .settlement {
+    padding: 12px 18px;
+    font-size: 13px;
+  }
+
+  .settlement header p:last-of-type {
+    max-width: none;
+    padding-right: 64px;
+  }
+
+  .settlement h1 {
+    font-size: 28px;
+    margin: 0 0 2px;
+  }
+
+  .seal {
+    top: 12px;
+    right: 18px;
+    width: 52px;
+    height: 52px;
+    font-size: 34px;
   }
 
   .measures {
-    grid-template-columns: repeat(3, auto);
+    margin: 8px 0 6px;
+    padding: 6px 0;
   }
 
-  .settlement tbody {
-    display: block;
+  .measures dd {
+    font-size: 20px;
+  }
+
+  .settlement tr {
+    padding: 2px 0;
+  }
+
+  .settlement tfoot tr {
+    margin-top: 4px;
+  }
+
+  .settlement footer {
+    margin-top: 8px;
   }
 }
 

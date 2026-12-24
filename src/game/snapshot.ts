@@ -6,6 +6,12 @@ import type { CameraPreset, ContractMode, ContractStatus, EndingId, Faction, Ite
 
 export type Phase = 'intro' | 'running' | 'paused' | 'ended';
 export type Placing = 'pylon' | 'route' | null;
+/** What a first-time player is shown how to do. True once done or dismissed. */
+export interface Tried {
+  terms: boolean;
+  subsidy: boolean;
+  repo: boolean;
+}
 
 export interface ItemRow {
   id: ItemId;
@@ -107,6 +113,7 @@ export interface HudSnapshot {
   cart: { pieces: number; stunned: boolean; homing: boolean };
   camera: CameraPreset;
   selected: SelectedUnit | null;
+  tried: Tried;
   log: LogLine[];
   perf: PerfStats;
   settlement: Settlement | null;
@@ -130,6 +137,7 @@ export interface SnapshotContext {
   placing: Placing;
   camera: CameraPreset;
   selected: number;
+  tried: Tried;
   log: LogLine[];
   perf: PerfStats;
 }
@@ -205,6 +213,7 @@ export function buildSnapshot(sim: Simulation, ctx: SnapshotContext): HudSnapsho
           contract: own && isOpen(own) && own.mode !== 'upfront' ? debtRow(sim, own) : null,
         }
       : null,
+    tried: ctx.tried,
     log: ctx.log,
     perf: ctx.perf,
     settlement: sim.settlement,
@@ -253,6 +262,8 @@ export interface PawnForgeHooks {
   /** Advance until an event of this type fires. Returns false on timeout. */
   advanceUntil(event: string, limitSeconds: number): boolean;
   pause(on: boolean): void;
+  /** Stops the clock and draws the next picture of a film, 1/30 s after the last. Call it again for the one after. */
+  picture(): void;
   restart(seed?: number): void;
   settled(): EndingId | null;
   readonly step: number;

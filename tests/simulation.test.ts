@@ -30,6 +30,7 @@ describe('campaign', () => {
     const [a, b] = [new Simulation(42), new Simulation(42)];
     run(a, 90);
     run(b, 90);
+    expect(a.time).toBeGreaterThan(80);
     expect(a.eco.funds).toBe(b.eco.funds);
     expect(a.war.balance).toBe(b.war.balance);
     expect(a.war.units).toEqual(b.war.units);
@@ -48,7 +49,8 @@ describe('campaign', () => {
     }
     expect(wins.steward).toBeGreaterThanOrEqual(5);
     expect(wins.idle).toBeLessThanOrEqual(2);
-  });
+    // Sixteen whole campaigns, so give a busy machine time.
+  }, 30_000);
 
   test('reaches market collapse when one sect is left to run away', () => {
     const s = new Simulation(5);

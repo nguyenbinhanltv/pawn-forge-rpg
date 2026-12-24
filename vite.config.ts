@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, resolve } from 'node:path';
@@ -6,7 +7,8 @@ import react from '@vitejs/plugin-react';
 import type { Connect, Plugin } from 'vite';
 import { defineConfig } from 'vite';
 
-const REPORT = resolve(dirname(fileURLToPath(import.meta.url)), 'docs/ledger-report.md');
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const REPORT = resolve(ROOT, 'docs/ledger-report.md');
 const MAX_BYTES = 256 * 1024;
 
 /**
@@ -46,11 +48,18 @@ function ledgerReport(): Plugin {
   };
 }
 
+/** The headers the real server sends, so `vite preview` runs under the same policy. */
+export function securityHeaders(): Record<string, string> {
+  const conf = readFileSync(resolve(ROOT, 'deploy/security-headers.conf'), 'utf8');
+  return Object.fromEntries([...conf.matchAll(/^add_header (\S+) "([^"]*)" always;$/gm)].map(([, name, value]) => [name, value]));
+}
+
 export default defineConfig({
   base: './',
   plugins: [react(), ledgerReport()],
   server: { cors: false },
-  preview: { cors: false },
+  preview: { cors: false, headers: securityHeaders() },
   // Three.js is one ~700 kB chunk, loaded after the shell has painted.
-  build: { chunkSizeWarningLimit: 900 },
+  // Nothing is inlined as a data: URL, because the policy only allows fonts from the server itself.
+  build: { chunkSizeWarningLimit: 900, sourcemap: false, assetsInlineLimit: 0 },
 });

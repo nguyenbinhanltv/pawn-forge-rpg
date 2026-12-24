@@ -50,6 +50,12 @@ export class GameLoop {
     this.raf = requestAnimationFrame(this.tick);
   }
 
+  /** Stops real time. From here on only `drive` moves the game, one picture per call. */
+  stop(): void {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+  }
+
   /** Holds the simulation for a beat so a heavy blow lands. */
   hitStop(seconds: number): void {
     this.freeze = Math.max(this.freeze, seconds);
@@ -60,8 +66,7 @@ export class GameLoop {
   }
 
   dispose(): void {
-    this.running = false;
-    cancelAnimationFrame(this.raf);
+    this.stop();
     this.observer.disconnect();
     this.onDispose();
   }
@@ -78,7 +83,11 @@ export class GameLoop {
     this.last = now;
     // Moving the window to another monitor changes the pixel ratio without a resize.
     if (cappedDpr() !== this.dpr) this.measure();
+    this.drive(real);
+  };
 
+  /** One picture: `real` seconds pass, the simulation takes the steps that fit, and the result is drawn. */
+  drive(real: number): void {
     let dt = this.paused ? 0 : real * this.speed;
     if (this.freeze > 0 && !this.paused) {
       this.freeze -= real;
@@ -95,5 +104,5 @@ export class GameLoop {
     this.client.frame(this.acc / SIM_DT, dt, real);
     this.frameMs += (performance.now() - t0 - this.frameMs) * 0.1;
     if (real > 0) this.fps += (1 / real - this.fps) * 0.1;
-  };
+  }
 }
