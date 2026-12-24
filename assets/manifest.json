@@ -1,0 +1,711 @@
+{
+  "generator": "Blender 4.0.2",
+  "script": "scripts/blender/build_assets.py",
+  "units": "metres, Y up",
+  "vertexLayout": {
+    "COLOR_0": "linear base colour",
+    "TEXCOORD_0.x": "emissive mask"
+  },
+  "assets": {
+    "stall_forge": {
+      "file": "stall_forge.glb",
+      "description": "Mobile merchant stall, anvil, furnace core, merchant and Pawn Pylon",
+      "bytes": 815788,
+      "triangles": 7976,
+      "meshes": {
+        "furnace_core": {
+          "triangles": 82,
+          "pivot": [
+            1.55,
+            0.78,
+            0.55
+          ]
+        },
+        "furnace_shell": {
+          "triangles": 616,
+          "pivot": [
+            1.55,
+            0.78,
+            0.55
+          ]
+        },
+        "merchant_arm": {
+          "triangles": 120,
+          "pivot": [
+            0.02,
+            1.98,
+            -0.08
+          ]
+        },
+        "merchant_body": {
+          "triangles": 556,
+          "pivot": [
+            0.35,
+            0.78,
+            -0.08
+          ]
+        },
+        "pawn_pylon": {
+          "triangles": 452,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "pawn_pylon__crystal": {
+          "triangles": 24,
+          "pivot": [
+            0.0,
+            2.72,
+            0.0
+          ]
+        },
+        "stall_anvil": {
+          "triangles": 324,
+          "pivot": [
+            0.35,
+            0.78,
+            0.75
+          ]
+        },
+        "stall_body": {
+          "triangles": 4106,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "stall_wheel_0": {
+          "triangles": 424,
+          "pivot": [
+            -2.2,
+            0.66,
+            -1.95
+          ]
+        },
+        "stall_wheel_1": {
+          "triangles": 424,
+          "pivot": [
+            2.2,
+            0.66,
+            -1.95
+          ]
+        },
+        "stall_wheel_2": {
+          "triangles": 424,
+          "pivot": [
+            -2.2,
+            0.66,
+            1.95
+          ]
+        },
+        "stall_wheel_3": {
+          "triangles": 424,
+          "pivot": [
+            2.2,
+            0.66,
+            1.95
+          ]
+        }
+      },
+      "sockets": {
+        "socket_anvil": [
+          0.3,
+          1.94,
+          0.75
+        ],
+        "socket_chimney": [
+          1.55,
+          4.73,
+          0.55
+        ],
+        "socket_counter": [
+          -0.25,
+          1.95,
+          -1.3
+        ],
+        "socket_furnace": [
+          1.55,
+          1.28,
+          1.6
+        ],
+        "socket_pylon_0": [
+          -0.95,
+          0.78,
+          1.2
+        ],
+        "socket_pylon_1": [
+          -0.95,
+          0.78,
+          0.55
+        ],
+        "socket_pylon_2": [
+          -0.95,
+          0.78,
+          -0.1
+        ],
+        "socket_rack_0": [
+          -2.72,
+          1.55,
+          1.2
+        ],
+        "socket_rack_1": [
+          -2.72,
+          1.55,
+          0.68
+        ],
+        "socket_rack_2": [
+          -2.72,
+          1.55,
+          0.16
+        ],
+        "socket_rack_3": [
+          -2.72,
+          1.55,
+          -0.36
+        ],
+        "socket_tether": [
+          2.72,
+          5.55,
+          -1.6
+        ]
+      }
+    },
+    "weapons_pack": {
+      "file": "weapons_pack.glb",
+      "description": "Four pawnable weapons and talismans with grip and tether pivots",
+      "bytes": 189492,
+      "triangles": 1820,
+      "meshes": {
+        "collateral_greatshield": {
+          "triangles": 508,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "parry_talisman": {
+          "triangles": 448,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "rental_blade": {
+          "triangles": 324,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "tainted_qi_pill": {
+          "triangles": 540,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "sockets": {
+        "collateral_greatshield__grip": [
+          0.0,
+          0.0,
+          -0.16
+        ],
+        "collateral_greatshield__tether": [
+          0.0,
+          0.8,
+          0.0
+        ],
+        "parry_talisman__grip": [
+          0.0,
+          0.0,
+          -0.06
+        ],
+        "parry_talisman__tether": [
+          0.0,
+          0.66,
+          0.0
+        ],
+        "rental_blade__grip": [
+          0.0,
+          -0.08,
+          0.0
+        ],
+        "rental_blade__tether": [
+          0.0,
+          -0.33,
+          0.0
+        ],
+        "tainted_qi_pill__grip": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tainted_qi_pill__tether": [
+          0.0,
+          0.42,
+          0.0
+        ]
+      }
+    },
+    "units_factions": {
+      "file": "units_factions.glb",
+      "description": "Righteous and Demon soldiers and captains, split into animatable limbs",
+      "bytes": 584776,
+      "triangles": 5396,
+      "meshes": {
+        "demon_captain__arm_l": {
+          "triangles": 84,
+          "pivot": [
+            0.5538,
+            1.7608,
+            0.0
+          ]
+        },
+        "demon_captain__arm_r": {
+          "triangles": 84,
+          "pivot": [
+            -0.5538,
+            1.7608,
+            0.0
+          ]
+        },
+        "demon_captain__body": {
+          "triangles": 940,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "demon_captain__leg_l": {
+          "triangles": 48,
+          "pivot": [
+            0.2414,
+            0.8236,
+            0.0
+          ]
+        },
+        "demon_captain__leg_r": {
+          "triangles": 48,
+          "pivot": [
+            -0.2414,
+            0.8236,
+            0.0
+          ]
+        },
+        "demon_sidearm": {
+          "triangles": 108,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "demon_soldier__arm_l": {
+          "triangles": 84,
+          "pivot": [
+            0.39,
+            1.24,
+            0.0
+          ]
+        },
+        "demon_soldier__arm_r": {
+          "triangles": 84,
+          "pivot": [
+            -0.39,
+            1.24,
+            0.0
+          ]
+        },
+        "demon_soldier__body": {
+          "triangles": 540,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "demon_soldier__leg_l": {
+          "triangles": 48,
+          "pivot": [
+            0.17,
+            0.58,
+            0.0
+          ]
+        },
+        "demon_soldier__leg_r": {
+          "triangles": 48,
+          "pivot": [
+            -0.17,
+            0.58,
+            0.0
+          ]
+        },
+        "righteous_captain__arm_l": {
+          "triangles": 176,
+          "pivot": [
+            0.4692,
+            1.7112,
+            0.0
+          ]
+        },
+        "righteous_captain__arm_r": {
+          "triangles": 176,
+          "pivot": [
+            -0.4692,
+            1.7112,
+            0.0
+          ]
+        },
+        "righteous_captain__body": {
+          "triangles": 1620,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "righteous_captain__leg_l": {
+          "triangles": 48,
+          "pivot": [
+            0.207,
+            0.7728,
+            0.0
+          ]
+        },
+        "righteous_captain__leg_r": {
+          "triangles": 48,
+          "pivot": [
+            -0.207,
+            0.7728,
+            0.0
+          ]
+        },
+        "righteous_sidearm": {
+          "triangles": 108,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "righteous_soldier__arm_l": {
+          "triangles": 176,
+          "pivot": [
+            0.34,
+            1.24,
+            0.0
+          ]
+        },
+        "righteous_soldier__arm_r": {
+          "triangles": 176,
+          "pivot": [
+            -0.34,
+            1.24,
+            0.0
+          ]
+        },
+        "righteous_soldier__body": {
+          "triangles": 656,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "righteous_soldier__leg_l": {
+          "triangles": 48,
+          "pivot": [
+            0.15,
+            0.56,
+            0.0
+          ]
+        },
+        "righteous_soldier__leg_r": {
+          "triangles": 48,
+          "pivot": [
+            -0.15,
+            0.56,
+            0.0
+          ]
+        }
+      },
+      "sockets": {
+        "demon_captain__socket_offhand": [
+          0.5538,
+          1.0508,
+          0.0852
+        ],
+        "demon_captain__socket_overhead": [
+          0.0,
+          3.337,
+          0.0
+        ],
+        "demon_captain__socket_tether": [
+          0.0,
+          1.633,
+          0.0
+        ],
+        "demon_captain__socket_weapon": [
+          -0.5538,
+          1.0224,
+          0.0568
+        ],
+        "demon_sidearm__grip": [
+          0.0,
+          -0.05,
+          0.0
+        ],
+        "demon_soldier__socket_offhand": [
+          0.39,
+          0.74,
+          0.06
+        ],
+        "demon_soldier__socket_overhead": [
+          0.0,
+          2.35,
+          0.0
+        ],
+        "demon_soldier__socket_tether": [
+          0.0,
+          1.15,
+          0.0
+        ],
+        "demon_soldier__socket_weapon": [
+          -0.39,
+          0.72,
+          0.04
+        ],
+        "righteous_captain__socket_offhand": [
+          0.4692,
+          1.0212,
+          0.0828
+        ],
+        "righteous_captain__socket_overhead": [
+          0.0,
+          3.243,
+          0.0
+        ],
+        "righteous_captain__socket_tether": [
+          0.0,
+          1.587,
+          0.0
+        ],
+        "righteous_captain__socket_weapon": [
+          -0.4692,
+          0.9936,
+          0.0552
+        ],
+        "righteous_sidearm__grip": [
+          0.0,
+          -0.04,
+          0.0
+        ],
+        "righteous_soldier__socket_offhand": [
+          0.34,
+          0.74,
+          0.06
+        ],
+        "righteous_soldier__socket_overhead": [
+          0.0,
+          2.35,
+          0.0
+        ],
+        "righteous_soldier__socket_tether": [
+          0.0,
+          1.15,
+          0.0
+        ],
+        "righteous_soldier__socket_weapon": [
+          -0.34,
+          0.72,
+          0.04
+        ]
+      }
+    },
+    "salvage_props": {
+      "file": "salvage_props.glb",
+      "description": "Broken blades, cracked shields, ore piles and the runner cart",
+      "bytes": 240572,
+      "triangles": 2192,
+      "meshes": {
+        "broken_blade": {
+          "triangles": 156,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cracked_shield": {
+          "triangles": 264,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "ore_pile": {
+          "triangles": 268,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "runner_cart__body": {
+          "triangles": 332,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "runner_cart__load": {
+          "triangles": 200,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "runner_cart__runner": {
+          "triangles": 316,
+          "pivot": [
+            0.0,
+            0.0,
+            1.5
+          ]
+        },
+        "runner_cart__wheel_l": {
+          "triangles": 328,
+          "pivot": [
+            0.6,
+            0.36,
+            -0.15
+          ]
+        },
+        "runner_cart__wheel_r": {
+          "triangles": 328,
+          "pivot": [
+            -0.6,
+            0.36,
+            -0.15
+          ]
+        }
+      },
+      "sockets": {
+        "socket_cart_tether": [
+          0.0,
+          1.75,
+          -0.74
+        ]
+      }
+    },
+    "arena_lane": {
+      "file": "arena_lane.glb",
+      "description": "Valley battlefield, trading lane, sect camps, banners and ridgelines",
+      "bytes": 3270208,
+      "triangles": 26240,
+      "meshes": {
+        "banner_demon": {
+          "triangles": 2700,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "banner_righteous": {
+          "triangles": 3060,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "camp_demon": {
+          "triangles": 1164,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "camp_righteous": {
+          "triangles": 1340,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "mountains": {
+          "triangles": 528,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "props_pines": {
+          "triangles": 6960,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "props_rocks": {
+          "triangles": 2480,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "terrain": {
+          "triangles": 6688,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "trading_lane": {
+          "triangles": 1320,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "sockets": {
+        "socket_stall": [
+          0.0,
+          0.0,
+          13.0
+        ],
+        "spawn_demon": [
+          -29.0,
+          0.0,
+          -1.0
+        ],
+        "spawn_righteous": [
+          29.0,
+          0.0,
+          -1.0
+        ]
+      }
+    }
+  }
+}
