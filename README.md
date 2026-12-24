@@ -90,7 +90,9 @@ Models share one material: base colour is in `COLOR_0`, the emissive mask is in 
 
 `dist/` is a static site. It needs no server code, and it runs under a strict Content-Security-Policy: no inline scripts or styles, no `eval`, nothing from another host. `deploy/security-headers.conf` has the nginx headers, and `pnpm preview` sends the same ones.
 
-The game runs at [pawn-forge.alandev.io.vn](https://pawn-forge.alandev.io.vn). `deploy/release.sh` checks and builds it, puts the build on the branch `release`, and rolls that exact commit out to a k3s cluster. Players keep the old version until the new one answers.
+The game runs at [pawn-forge.alandev.io.vn](https://pawn-forge.alandev.io.vn). Argo CD runs it as one pod in the namespace `indie-game-libraries` of a k3s cluster, from the manifests in `deploy/`. `deploy/argocd.yaml` sets that up and is applied once.
+
+To publish a new version, run `deploy/release.sh`. It checks and builds the game, puts the build on the branch `release`, and commits that build's hash to `deploy/app.yaml`, which Argo CD picks up. Players keep the old version until the new one answers.
 
 The policy lets one site, `https://alandev.io.vn`, show the game in a frame. There, Escape with nothing left to cancel sends that page the message `leave-game`.
 

@@ -1,4 +1,4 @@
-# Applied by release.sh, which fills in RELEASE.
+# Argo CD applies this folder. See argocd.yaml.
 namespace: indie-game-libraries
 resources:
   - app.yaml

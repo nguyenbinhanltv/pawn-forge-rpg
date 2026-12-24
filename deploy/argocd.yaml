@@ -1,0 +1,24 @@
+# Tells Argo CD to run the game from this folder. Apply it once:
+#   kubectl --kubeconfig /path/to/kubeconfig.yaml apply -f deploy/argocd.yaml
+# After that, a commit on the default branch is what changes the cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pawn-forge-rpg
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # The repository is public, so Argo CD needs no credentials.
+    repoURL: https://github.com/nguyenbinhanltv/pawn-forge-rpg.git
+    targetRevision: HEAD
+    path: deploy
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: indie-game-libraries
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+    retry:
+      limit: 5
+      backoff: { duration: 10s, factor: 2, maxDuration: 3m }

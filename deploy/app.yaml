@@ -24,14 +24,14 @@ spec:
         fsGroup: 101
         seccompProfile: { type: RuntimeDefault }
       initContainers:
-        # Downloads one exact build, so no image registry is needed.
+        # Downloads one exact build, so no image registry is needed. release.sh sets the commit.
         - name: fetch
           image: &image nginxinc/nginx-unprivileged:1.30.6-alpine
           command: [sh, -ec]
           args:
             - |
               curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o /tmp/site.tgz \
-                https://codeload.github.com/nguyenbinhanltv/pawn-forge-rpg/tar.gz/RELEASE
+                https://codeload.github.com/nguyenbinhanltv/pawn-forge-rpg/tar.gz/d024943388e2bd72abc52a484f5982e57647d9c9
               tar -xzf /tmp/site.tgz -C /site --strip-components=1
               test -s /site/index.html
           securityContext: &locked
