@@ -8,6 +8,18 @@ export function probe(cmd, args = ['--version']) {
   return (r.stdout || r.stderr).trim().split('\n')[0];
 }
 
+/** Playwright's own Chromium, or the Chrome on this machine when that is not installed. */
+export async function launchChromium() {
+  const { chromium } = await import('playwright');
+  // Without this, a headless Mac draws WebGL on the CPU.
+  const args = process.platform === 'darwin' ? ['--use-angle=metal'] : [];
+  return chromium.launch({ args }).catch((error) =>
+    chromium.launch({ channel: 'chrome', args }).catch(() => {
+      throw error;
+    }),
+  );
+}
+
 const BLENDER_CANDIDATES = [
   process.env.BLENDER_BIN,
   'blender',

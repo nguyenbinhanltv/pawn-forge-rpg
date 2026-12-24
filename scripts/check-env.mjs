@@ -1,5 +1,5 @@
 // Reports which tools are available. Missing optional tools are logged, never fatal.
-import { findBlender, probe } from './tools.mjs';
+import { findBlender, launchChromium, probe } from './tools.mjs';
 
 const rows = [];
 const add = (name, value, needed) => rows.push({ name, value, needed });
@@ -12,8 +12,7 @@ add('gltf-transform', probe('gltf-transform'), 'optional .glb validation');
 
 let webgl = null;
 try {
-  const { chromium } = await import('playwright');
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const page = await browser.newPage();
   webgl = await page.evaluate(() => {
     const gl = document.createElement('canvas').getContext('webgl2');
