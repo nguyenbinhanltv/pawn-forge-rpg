@@ -1,0 +1,39 @@
+{
+  "name": "pawn-forge-rpg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chủ Tiệm Đóng Thế — a reverse-RPG where you arm, lease to and repossess from both sides of a sect war.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "env:check": "node scripts/check-env.mjs",
+    "assets:build": "node scripts/build-assets.mjs",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify:webgl": "node scripts/verify-webgl.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/grenze": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "1.63.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
