@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pawn-forge-rpg
+  labels: &app { app: pawn-forge-rpg }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: *app
+  strategy:
+    # Players keep the old version until the new one answers.
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: *app
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        # Downloads one exact build, so no image registry is needed.
+        - name: fetch
+          image: &image nginxinc/nginx-unprivileged:1.30.6-alpine
+          command: [sh, -ec]
+          args:
+            - |
+              curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o /tmp/site.tgz \
+                https://codeload.github.com/nguyenbinhanltv/pawn-forge-rpg/tar.gz/RELEASE
+              tar -xzf /tmp/site.tgz -C /site --strip-components=1
+              test -s /site/index.html
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources: &small
+            requests: { cpu: 10m, memory: 24Mi }
+            limits: { memory: 96Mi }
+          volumeMounts:
+            - { name: site, mountPath: /site }
+            - { name: tmp, mountPath: /tmp }
+      containers:
+        - name: nginx
+          image: *image
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+          securityContext: *locked
+          resources: *small
+          volumeMounts:
+            - { name: site, mountPath: /site, readOnly: true }
+            - { name: conf, mountPath: /etc/nginx/conf.d, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: site, emptyDir: {} }
+        - { name: tmp, emptyDir: {} }
+        - { name: conf, configMap: { name: pawn-forge-nginx } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pawn-forge-rpg
+spec:
+  selector: { app: pawn-forge-rpg }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+# Cloudflare holds the public certificate and redirects http to https.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pawn-forge-rpg
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: pawn-forge.alandev.io.vn
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pawn-forge-rpg
+                port: { name: http }
