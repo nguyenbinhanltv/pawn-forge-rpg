@@ -878,9 +878,9 @@ def ground_height(x, y):
     far = max(0.0, y - 11.5)
     side = max(0.0, abs(x) - 31.0)
     near = max(0.0, -y - 21.0)
-    h = 0.42 * far**1.28 + 0.12 * side**1.35 + 0.05 * near**1.2
+    h = 0.34 * far**1.16 + 0.12 * side**1.35 + 0.05 * near**1.2
     rough = min(1.0, (far + side + near) / 5.0)
-    return h + rough * (1.5 * fbm(x * 0.16, y * 0.16, 1.7) + 0.6 * fbm(x * 0.5, y * 0.5, 4.0))
+    return h + rough * (1.2 * fbm(x * 0.16, y * 0.16, 1.7) + 0.6 * fbm(x * 0.5, y * 0.5, 4.0))
 
 
 def build_arena():
