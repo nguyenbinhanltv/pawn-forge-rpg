@@ -1,5 +1,5 @@
-import { ARENA, FURNACE, ITEMS, MARKET, MODES, REPO, TERMS } from '../config';
-import { DEMON, FACTIONS, FACTION_NAME, ITEM_IDS, RIGHTEOUS } from '../types';
+import { FURNACE, ITEMS, MARKET, REPO, TERMS } from '../config';
+import { FACTIONS, FACTION_NAME, ITEM_IDS, RIGHTEOUS } from '../types';
 import type { Contract, ContractMode, Faction, ItemId, LogTone, Recall, SimEvent, Unit } from '../types';
 import type { FactionSim } from './FactionSim';
 import { clamp } from './Rng';
@@ -318,8 +318,9 @@ export class EconomyEngine {
   private checkBiddingWar(item: ItemId): void {
     const [r, d] = this.demand[item];
     if (this.war[item] > 0 || this.stock[item] > 2 || r < 0.55 || d < 0.55) return;
+    const quiet = ITEM_IDS.some((i) => this.war[i] > 0);
     this.war[item] = 10;
-    this.log('good', `Bidding war for the ${ITEMS[item].name}: price up 35%`);
+    if (!quiet) this.log('good', `Bidding war for the ${ITEMS[item].name}: price up 35%`);
   }
 
   private sell(item: ItemId, u: Unit, sim: FactionSim): boolean {
@@ -515,6 +516,8 @@ export class EconomyEngine {
   // ---- repossession
 
   private runRecalls(dt: number, sim: FactionSim): void {
+    const refunded = this.books.expense.refunds;
+    const breached = this.books.breaches;
     for (let i = this.recalls.length - 1; i >= 0; i--) {
       const r = this.recalls[i];
       r.t += dt;
@@ -552,6 +555,9 @@ export class EconomyEngine {
         this.events.push({ t: 'reeled', item: r.item });
       }
     }
+    // One line per pull, or Repo-All would flush everything else out of the feed.
+    const n = this.books.breaches - breached;
+    if (n) this.log('warn', `Broke ${n === 1 ? 'a paid-up contract' : `${n} paid-up contracts`}: ${Math.round(this.books.expense.refunds - refunded)} refunded`);
   }
 
   private yank(r: Recall, u: Unit | null, sim: FactionSim): void {
@@ -580,7 +586,6 @@ export class EconomyEngine {
       this.chest[f] += refund;
       this.rep[f] = Math.max(0, this.rep[f] - 5);
       this.books.breaches++;
-      this.log('warn', `Broke a paid-up contract: ${FACTION_NAME[f]} is refunded ${Math.round(refund)} and offended`);
       this.close(c, 'repossessed');
     } else if (r.fromWreck) {
       this.books.recovered += c.outstanding * 0.4;
@@ -623,7 +628,7 @@ export class EconomyEngine {
     this.addAudit(5);
     const traced = this.rng.chance(0.12 + this.audit / 160);
     this.rep[f] = Math.max(0, this.rep[f] - (traced ? 9 : 1.5));
-    this.log(traced ? 'bad' : 'good', `${item ? ITEMS[item].name : 'Faulty goods'} blew up in the ${FACTION_NAME[f]} ranks${traced ? ', and they traced it to you' : ''}`);
+    this.log(traced ? 'bad' : 'good', `${item ? ITEMS[item].name : 'Faulty goods'} blew up among the ${f === RIGHTEOUS ? 'Righteous' : 'Demons'}${traced ? ' and was traced to you' : ''}`);
     sim.shockwave(u.x, u.z, 3.8, 34, 1.9, f);
   }
 
@@ -669,7 +674,3 @@ export class EconomyEngine {
 }
 
 type ContractStatusClosed = 'settled' | 'repossessed' | 'written-off';
-
-export const describeMode = (mode: ContractMode): string => MODES[mode].label;
-export const STALL = ARENA.stall;
-export const OTHER = (f: Faction): Faction => (f === RIGHTEOUS ? DEMON : RIGHTEOUS);
