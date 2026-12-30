@@ -1,4 +1,4 @@
-Pawn Forge is MIT licensed, Copyright (c) 2026 An Nguyen.
+Pawn Forge is licensed under the Apache License 2.0, Copyright 2026 An Nguyen.
 It ships the work of others under the licences below.
 
 ==============================================================================
