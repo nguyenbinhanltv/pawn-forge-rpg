@@ -115,4 +115,4 @@ g.picture();                       // stop the clock and draw the next 1/30 s, f
 
 ## Licence
 
-[MIT](LICENSE). The notices for three.js, React and the two fonts are in [`public/licenses.txt`](public/licenses.txt), which ships with the game.
+[Apache License 2.0](LICENSE). The notices for three.js, React and the two fonts are in [`public/licenses.txt`](public/licenses.txt), which ships with the game.
